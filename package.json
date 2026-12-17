@@ -55,7 +55,7 @@
         "description": "Proyecto de lettering de Globos",
         "mimeType": "application/x-glbs",
         "role": "Editor",
-        "icon": "build/glbs"
+        "icon": "glbs"
       }
     ],
     "win": {
@@ -79,7 +79,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
-      "artifactName": "Globos-Setup-${version}.${ext}"
+      "artifactName": "Globos-Setup-${version}.${ext}",
+      "include": "build/installer.nsh"
     },
     "portable": {
       "artifactName": "Globos-Portable-${version}.${ext}"
