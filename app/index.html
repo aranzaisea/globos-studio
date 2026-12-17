@@ -343,6 +343,7 @@ details.fxg[open] > summary::after{transform:rotate(45deg)}
 aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{left:auto;right:0;transform:none}
 #tbar [data-tip]:hover::after,#selBar [data-tip]:hover::after,#zoomPill [data-tip]:hover::after{top:auto;bottom:calc(100% + 7px)}
 #zoomPill [data-tip]:hover::after{left:auto;right:0;transform:none}
+.about-list{margin:4px 0 0;padding-left:18px;display:grid;gap:8px;line-height:1.5}.about-list b{color:var(--text,#fff)}
 </style>
 </head>
 <body>
@@ -678,7 +679,7 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
   <footer class="statusbar">
     <span class="ok" id="stSaved">✓ Todos los cambios guardados</span>
     <span id="status"></span>
-    <span>G: globo · 1–7: tipo · ⇧G: crear varios · T: texto · X: SFX · Espacio: mover</span>
+    <span>G: globo · 1–7: tipo · ⇧G: crear varios · T: texto · X: SFX · Espacio: mover · <a href="#" id="aboutLink" style="color:inherit;text-decoration:underline">Acerca de Globos</a></span>
   </footer>
 </div>
 
@@ -724,6 +725,19 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
   <div class="exsum" style="margin-top:14px"><b>¿Todavía no las descargaste?</b><br>1. Tocá <b>Descargar</b> en cada una y bajá el .zip.<br>2. Descomprimilo.<br>3. Volvé acá y tocá <b>Subir los archivos</b>.</div>
   <p class="hint" style="margin:10px 0 0">Revisá la licencia antes de publicar: las de Blambot son gratis para cómics independientes aunque ganes plata; las que dicen “uso personal” piden comprar licencia si el cómic es comercial.</p>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="fontUploadOther" data-icon="image">Subir otra fuente</button><button class="btn" id="fontRecheck" data-icon="replace">Buscar en mi compu</button><button class="btn primary" data-close>Listo</button></div>
+</div></div>
+
+<div class="modal" id="mAbout"><div class="box" style="width:520px">
+  <h2>Te damos la bienvenida a Globos</h2>
+  <p class="hint" style="margin-top:0">Globos es una herramienta gratuita que hice yo, <b>Aran</b>, para letterear mi webcomic <i>Delirium</i>. Es un proyecto personal y la comparto por si a alguien más le sirve.</p>
+  <ul class="hint about-list">
+    <li><b>Tu trabajo es tuyo.</b> Tus páginas y tus textos se quedan en tu computadora. Globos no tiene cuentas de usuario y no sube tus archivos a ningún servidor.</li>
+    <li><b>Sin seguimiento.</b> Globos no usa analíticas ni publicidad.</li>
+    <li><b>La IA es opcional.</b> Solo funciona si cargás tu propia clave de Anthropic, y en ese caso se envía únicamente el texto que le pedís procesar.</li>
+    <li><b>Código abierto.</b> Cualquiera puede revisar cómo está hecha en <a href="https://github.com/aranzaisea/globos-studio" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>.</li>
+    <li><b>Está en desarrollo.</b> Puede tener errores: guardá seguido con Ctrl+S y conservá copias de tus archivos originales.</li>
+  </ul>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn primary" id="aboutOk">Empezar</button></div>
 </div></div>
 
 <div class="modal" id="mDirty"><div class="box" style="width:420px">
@@ -3459,6 +3473,13 @@ document.fonts && document.fonts.addEventListener && document.fonts.addEventList
   if (restored && P.filePath && desk) { DOC.file = P.filePath; DOC.name = P.filePath.split(/[\\/]/).pop(); }
   if (restored && (P.updatedAt || 0) > (P.savedAt || 0) && (desk || P.savedAt)) DOC.dirty = true;
   syncDocTitle(); setSaving(false, 'file');
+  // first run: say who made this and what happens with your data
+  (() => {
+    let seen = false; try { seen = localStorage.getItem('globos-welcome') === '1'; } catch (e) { }
+    $('#aboutOk').onclick = () => { try { localStorage.setItem('globos-welcome', '1'); } catch (e) { } $('#mAbout').classList.remove('show'); };
+    $('#aboutLink').onclick = e => { e.preventDefault(); openModal('mAbout'); };
+    if (!seen) openModal('mAbout');
+  })();
   makeValuesEditable(document);
   await loadFontLib();
   renderBaseStyles(); renderComicFonts(); syncToolType();
