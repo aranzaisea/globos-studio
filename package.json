@@ -1,0 +1,109 @@
+{
+  "name": "globos",
+  "version": "0.1.0",
+  "description": "Lettering para cómics y webtoons: globos de diálogo, SFX y estilos sobre tus páginas. App de escritorio con archivos .globos propios.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "vendor": "node scripts/vendor.js"
+  },
+  "author": "Aran (Aranza Isea)",
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/comic-neue": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "jszip": "^3.10.2"
+  },
+  "productName": "Globos",
+  "homepage": "https://github.com/aranzaisea/globos",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aranzaisea/globos.git"
+  },
+  "build": {
+    "appId": "io.github.aranzaisea.globos",
+    "productName": "Globos",
+    "copyright": "© 2026 Aran",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "fileAssociations": [
+      {
+        "ext": "globos",
+        "name": "Proyecto de Globos",
+        "description": "Proyecto de lettering de Globos",
+        "mimeType": "application/x-globos",
+        "role": "Editor",
+        "icon": "build/icon"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "artifactName": "Globos-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Globos-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "artifactName": "Globos-${version}-mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Graphics",
+      "icon": "build/icon.png",
+      "artifactName": "Globos-${version}-linux.${ext}"
+    },
+    "publish": null
+  },
+  "private": true,
+  "dependencies": {}
+}
