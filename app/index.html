@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Globos — lettering para webtoon</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111216">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/jszip.min.js"></script>
 <style>
@@ -2906,6 +2911,15 @@ if (!desk && window.showOpenFilePicker && !inFrame()) {
     let h; try { [h] = await showOpenFilePicker({ types: [{ description: 'Proyecto de Globos', accept: { 'application/x-glbs': ['.glbs', '.globos'], 'application/json': ['.json'] } }] }); } catch (err) { return; }
     const f = await h.getFile(); await openProjectBytes(await f.arrayBuffer(), f.name, null);
     if (/\.(glbs|globos)$/i.test(f.name)) { DOC.handle = h; DOC.file = f.name; }
+  });
+}
+// installed from Chrome/Edge as an app: double-clicking a .glbs opens it here
+if (!desk && 'launchQueue' in window) {
+  launchQueue.setConsumer(async p => {
+    const h = p.files && p.files[0]; if (!h) return;
+    if (!(await confirmDiscard())) return;
+    const f = await h.getFile(); await openProjectBytes(await f.arrayBuffer(), f.name, null);
+    DOC.handle = h; DOC.file = f.name; syncDocTitle();
   });
 }
 if (desk) {

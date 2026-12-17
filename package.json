@@ -38,6 +38,7 @@
       "preload.js",
       "app/**",
       "build/icon.png",
+      "build/glbs.png",
       "package.json"
     ],
     "directories": {
@@ -51,7 +52,7 @@
         "description": "Proyecto de lettering de Globos",
         "mimeType": "application/x-glbs",
         "role": "Editor",
-        "icon": "build/icon"
+        "icon": "build/glbs"
       }
     ],
     "win": {
@@ -90,7 +91,7 @@
         }
       ],
       "category": "public.app-category.graphics-design",
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "artifactName": "Globos-${version}-mac.${ext}"
     },
     "linux": {
