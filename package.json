@@ -11,7 +11,10 @@
     "dist:linux": "electron-builder --linux",
     "vendor": "node scripts/vendor.js"
   },
-  "author": "Aran (Aranza Isea)",
+  "author": {
+    "name": "Aran (Aranza Isea)",
+    "email": "aranzaisea@users.noreply.github.com"
+  },
   "devDependencies": {
     "electron": "^45.8.0",
     "electron-builder": "^26.18.0",
@@ -101,7 +104,8 @@
       ],
       "category": "Graphics",
       "icon": "build/icon.png",
-      "artifactName": "Globos-${version}-linux.${ext}"
+      "artifactName": "Globos-${version}-linux.${ext}",
+      "maintainer": "Aran <aranzaisea@users.noreply.github.com>"
     },
     "publish": null
   },
