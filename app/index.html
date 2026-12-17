@@ -2846,6 +2846,12 @@ async function saveProject(as) {
       if (as || !file) { file = await desk.saveDialog(suggested); if (!file) { setSaving(false, 'file'); return false; } }
       await desk.writeFile(file, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       DOC.file = file; DOC.name = file.split(/[\\/]/).pop(); P.filePath = file;
+    } else if (window.showSaveFilePicker && !inFrame()) {
+      // Chrome / Edge: save to the real file, like a desktop program
+      let h = DOC.handle;
+      if (as || !h) { try { h = await showSaveFilePicker({ suggestedName: suggested, types: [{ description: 'Proyecto de Globos', accept: { 'application/x-globos': ['.globos'] } }] }); } catch (e) { setSaving(false, 'file'); return false; } }
+      const w = await h.createWritable(); await w.write(bytes); await w.close();
+      DOC.handle = h; DOC.file = h.name; DOC.name = h.name;
     } else {
       const ok = await offerFile(suggested, new Blob([bytes], { type: 'application/zip' }));
       if (!ok) { toast('La descarga no está disponible en esta vista.'); setSaving(false); return false; }
@@ -2854,18 +2860,19 @@ async function saveProject(as) {
     P.savedAt = Date.now(); markClean(); autosave(); setSaving(false, 'file'); toast(`Guardado: ${DOC.name}`); return true;
   } catch (e) { setSaving(false, 'none'); toast('No pude guardar el archivo: ' + (e && e.message || e)); return false; }
 }
+function inFrame() { try { return window.self !== window.top; } catch (e) { return true; } }
 async function openProjectBytes(buf, name, file) {
   try {
     const o = await readGlobosFile(buf);
     savedImgs.clear();
     await loadProject(o);
-    DOC.file = file || null; DOC.name = name || null; P.filePath = file || null; markClean(); autosave(); markClean();
+    DOC.file = file || null; DOC.name = name || null; DOC.handle = null; P.filePath = file || null; markClean(); autosave(); markClean();
     toast(`Abierto: ${name || 'proyecto'}`);
   } catch (e) { toast('Ese archivo no es un proyecto de Globos válido.'); }
 }
 async function openProjectPath(file) { if (!(await confirmDiscard())) return; try { const r = await desk.readFile(file); await openProjectBytes(r.data, r.name, file); } catch (e) { toast('No pude abrir ' + file); } }
 async function openProjectDialog() { if (!(await confirmDiscard())) return; const f = await desk.openDialog(); if (f) { const r = await desk.readFile(f); await openProjectBytes(r.data, r.name, f); } }
-async function newProject() { if (!(await confirmDiscard())) return; await loadProject(blankProject()); DOC.file = DOC.name = null; P.filePath = null; markClean(); autosave(); markClean(); }
+async function newProject() { if (!(await confirmDiscard())) return; await loadProject(blankProject()); DOC.file = DOC.name = DOC.handle = null; P.filePath = null; markClean(); autosave(); markClean(); }
 // unsaved-changes prompt (Guardar / No guardar / Cancelar)
 function confirmDiscard() {
   if (!DOC.dirty) return Promise.resolve(true);
@@ -2884,6 +2891,15 @@ $('#fProj').addEventListener('change', async e => {
   if (!(await confirmDiscard())) return;
   await openProjectBytes(await f.arrayBuffer(), f.name, null);
 });
+if (!desk && window.showOpenFilePicker && !inFrame()) {
+  // Chrome / Edge: open with a real file handle so Ctrl+S writes back to the same file
+  $('#bOpen').addEventListener('click', async e => {
+    e.preventDefault(); if (!(await confirmDiscard())) return;
+    let h; try { [h] = await showOpenFilePicker({ types: [{ description: 'Proyecto de Globos', accept: { 'application/x-globos': ['.globos'], 'application/json': ['.json'] } }] }); } catch (err) { return; }
+    const f = await h.getFile(); await openProjectBytes(await f.arrayBuffer(), f.name, null);
+    if (f.name.endsWith('.globos')) { DOC.handle = h; DOC.file = f.name; }
+  });
+}
 if (desk) {
   // in the app, the folder button opens the system dialog (it can remember the real file path)
   $('#bOpen').addEventListener('click', e => { e.preventDefault(); openProjectDialog(); });
