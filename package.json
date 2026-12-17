@@ -24,10 +24,10 @@
     "jszip": "^3.10.2"
   },
   "productName": "Globos",
-  "homepage": "https://github.com/aranzaisea/globos",
+  "homepage": "https://github.com/aranzaisea/globos-studio",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aranzaisea/globos.git"
+    "url": "https://github.com/aranzaisea/globos-studio.git"
   },
   "build": {
     "appId": "io.github.aranzaisea.globos",

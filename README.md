@@ -8,7 +8,7 @@
 
 ## Descargar
 
-Andá a **[Releases](https://github.com/aranzaisea/globos/releases/latest)** y bajá el archivo para tu sistema:
+Andá a **[Releases](https://github.com/aranzaisea/globos-studio/releases/latest)** y bajá el archivo para tu sistema:
 
 | Sistema | Archivo |
 |---|---|
