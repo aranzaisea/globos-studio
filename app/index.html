@@ -2846,19 +2846,27 @@ async function saveProject(as) {
       if (as || !file) { file = await desk.saveDialog(suggested); if (!file) { setSaving(false, 'file'); return false; } }
       await desk.writeFile(file, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       DOC.file = file; DOC.name = file.split(/[\\/]/).pop(); P.filePath = file;
-    } else if (window.showSaveFilePicker && !inFrame()) {
-      // Chrome / Edge: save to the real file, like a desktop program
+    } else if (window.showSaveFilePicker && !DOC.noPicker && await (async () => {
+      // Chrome / Edge: the system "Guardar como" window, then Ctrl+S writes to that same file
       let h = DOC.handle;
-      if (as || !h) { try { h = await showSaveFilePicker({ suggestedName: suggested, types: [{ description: 'Proyecto de Globos', accept: { 'application/x-glbs': ['.glbs'] } }] }); } catch (e) { setSaving(false, 'file'); return false; } }
+      if (as || !h) {
+        try { h = await showSaveFilePicker({ suggestedName: suggested, types: [{ description: 'Proyecto de Globos', accept: { 'application/x-glbs': ['.glbs'] } }] }); }
+        catch (e) { if (e && e.name === 'AbortError') throw { cancelled: true }; DOC.noPicker = true; return false; } // blocked here (e.g. inside Claude): fall back to a download
+      }
       const w = await h.createWritable(); await w.write(bytes); await w.close();
-      DOC.handle = h; DOC.file = h.name; DOC.name = h.name;
+      DOC.handle = h; DOC.file = h.name; DOC.name = h.name; return true;
+    })()) {
+      /* saved to the chosen file */
     } else {
       const ok = await offerFile(suggested, new Blob([bytes], { type: 'application/zip' }));
       if (!ok) { toast('La descarga no está disponible en esta vista.'); setSaving(false); return false; }
-      DOC.name = suggested;
+      DOC.name = suggested; DOC.downloaded = true;
     }
-    P.savedAt = Date.now(); markClean(); autosave(); setSaving(false, 'file'); toast(`Guardado: ${DOC.name}`); return true;
-  } catch (e) { setSaving(false, 'none'); toast('No pude guardar el archivo: ' + (e && e.message || e)); return false; }
+    P.savedAt = Date.now(); markClean(); autosave(); setSaving(false, 'file');
+    if (DOC.downloaded && !desk && !DOC.handle) toast(`Se descargó “${DOC.name}” en tu carpeta de Descargas. Para elegir dónde se guarda, usá Globos en Chrome o Edge desde globos-studio.netlify.app.`, 9000);
+    else toast(`Guardado: ${DOC.name}`);
+    return true;
+  } catch (e) { if (e && e.cancelled) { setSaving(false, 'file'); return false; } setSaving(false, 'none'); toast('No pude guardar el archivo: ' + (e && e.message || e)); return false; }
 }
 function inFrame() { try { return window.self !== window.top; } catch (e) { return true; } }
 async function openProjectBytes(buf, name, file) {
@@ -3405,7 +3413,7 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => m.clas
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 $('#styleName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#styleGo').click(); });
-let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+let toastT; function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 3200); }
 
 // ---------------------------------------------------------------- boot
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { layoutCache.clear(); render(); });
