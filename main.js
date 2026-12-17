@@ -72,8 +72,8 @@ function buildMenu(recent = []) {
     ] },
     { label: 'Ayuda', submenu: [
       { label: 'Configurar IA (opcional)…', click: () => send('menu', 'aiSettings') },
-      { label: 'Código fuente en GitHub', click: () => shell.openExternal('https://github.com/aranzaisea/globos') },
-      { label: 'Formato de archivo .globos', click: () => shell.openExternal('https://github.com/aranzaisea/globos-studio/blob/main/docs/FORMATO.md') },
+      { label: 'Código fuente en GitHub', click: () => shell.openExternal('https://github.com/aranzaisea/globos-studio') },
+      { label: 'Formato de archivo .glbs', click: () => shell.openExternal('https://github.com/aranzaisea/globos-studio/blob/main/docs/FORMATO.md') },
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
