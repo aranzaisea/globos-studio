@@ -1,9 +1,9 @@
-# El formato `.globos`
+# El formato `.glbs`
 
-Un archivo `.globos` es un **ZIP común** con otra extensión. Podés cambiarle la extensión a `.zip` y abrirlo con cualquier descompresor para ver lo que tiene adentro: no hay nada escondido ni cifrado.
+Un archivo `.glbs` es un **ZIP común** con otra extensión. Podés cambiarle la extensión a `.zip` y abrirlo con cualquier descompresor para ver lo que tiene adentro: no hay nada escondido ni cifrado.
 
 ```
-mi-capitulo.globos
+mi-capitulo.glbs
 ├── manifest.json     ← qué es y con qué versión se guardó
 ├── project.json      ← globos, textos, estilos, conectores, orden de las tiras
 ├── images/           ← las páginas o tiras originales, tal cual las cargaste

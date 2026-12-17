@@ -349,8 +349,8 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
     <div class="spacer"></div>
     <span class="saved" id="saveState" data-icon="check">Guardado</span>
     <button class="ibtn" id="bFonts" data-icon="type" data-tip="Tipografías de cómic y subir fuentes"></button><input id="fFont" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
-    <label class="ibtn" id="bOpen" data-icon="folder" data-tip="Abrir proyecto (.globos) · Ctrl+O"><input id="fProj" type="file" accept=".globos,.json" hidden></label>
-    <button class="ibtn" id="bSave" data-icon="save" data-tip="Guardar proyecto (.globos) · Ctrl+S"></button>
+    <label class="ibtn" id="bOpen" data-icon="folder" data-tip="Abrir proyecto (.glbs) · Ctrl+O"><input id="fProj" type="file" accept=".glbs,.globos,.json" hidden></label>
+    <button class="ibtn" id="bSave" data-icon="save" data-tip="Guardar proyecto (.glbs) · Ctrl+S"></button>
     <div class="vsep" style="margin:0 4px"></div>
     <button class="btn ai" id="bScript" data-icon="sparkles" data-tip="Pegá el guion y la IA arma los globos">Guion IA</button>
     <button class="btn primary" id="bExport" data-icon="download" data-tip="Exportar imágenes o globos">Exportar</button>
@@ -2787,8 +2787,8 @@ async function offerFile(filename, data) {
   if (!window.claude) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true; } catch (e) { } }
   return false;
 }
-// ---------------------------------------------------------------- the .globos file
-// A .globos file is a zip: manifest.json, project.json (balloons, texts, styles…), images/ and fonts/ with the original files.
+// ---------------------------------------------------------------- the .glbs file
+// A .glbs file is a zip: manifest.json, project.json (balloons, texts, styles…), images/ and fonts/ with the original files.
 // Spec: docs/FORMATO.md in the repository.
 const GLOBOS_FORMAT = 1;
 const MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'font/ttf': 'ttf', 'font/otf': 'otf', 'font/woff': 'woff', 'font/woff2': 'woff2', 'application/font-woff': 'woff', 'application/x-font-ttf': 'ttf', 'application/x-font-otf': 'otf', 'application/octet-stream': 'bin' };
@@ -2832,7 +2832,7 @@ async function readGlobosFile(buf) {
 // ---- document state: which file this is and whether it has unsaved changes
 const DOC = { file: null, name: null, dirty: false };
 const desk = window.globosDesktop || null;
-function docTitle() { const n = DOC.name || ((P.name || 'Sin título') + '.globos'); return `${DOC.dirty ? '• ' : ''}${n} — Globos`; }
+function docTitle() { const n = DOC.name || ((P.name || 'Sin título') + '.glbs'); return `${DOC.dirty ? '• ' : ''}${n} — Globos`; }
 function syncDocTitle() { document.title = docTitle(); if (desk) { desk.setTitle(document.title); desk.setEdited(DOC.dirty, DOC.file); } }
 function markDirty() { if (!DOC.dirty) { DOC.dirty = true; syncDocTitle(); } }
 function markClean() { DOC.dirty = false; syncDocTitle(); }
@@ -2840,7 +2840,7 @@ async function saveProject(as) {
   try {
     setSaving(true);
     const bytes = await buildGlobosFile();
-    const suggested = (P.name || 'Sin título').replace(/[\\/:*?"<>|]+/g, '-') + '.globos';
+    const suggested = (P.name || 'Sin título').replace(/[\\/:*?"<>|]+/g, '-') + '.glbs';
     if (desk) {
       let file = DOC.file;
       if (as || !file) { file = await desk.saveDialog(suggested); if (!file) { setSaving(false, 'file'); return false; } }
@@ -2849,7 +2849,7 @@ async function saveProject(as) {
     } else if (window.showSaveFilePicker && !inFrame()) {
       // Chrome / Edge: save to the real file, like a desktop program
       let h = DOC.handle;
-      if (as || !h) { try { h = await showSaveFilePicker({ suggestedName: suggested, types: [{ description: 'Proyecto de Globos', accept: { 'application/x-globos': ['.globos'] } }] }); } catch (e) { setSaving(false, 'file'); return false; } }
+      if (as || !h) { try { h = await showSaveFilePicker({ suggestedName: suggested, types: [{ description: 'Proyecto de Globos', accept: { 'application/x-glbs': ['.glbs'] } }] }); } catch (e) { setSaving(false, 'file'); return false; } }
       const w = await h.createWritable(); await w.write(bytes); await w.close();
       DOC.handle = h; DOC.file = h.name; DOC.name = h.name;
     } else {
@@ -2877,7 +2877,7 @@ async function newProject() { if (!(await confirmDiscard())) return; await loadP
 function confirmDiscard() {
   if (!DOC.dirty) return Promise.resolve(true);
   return new Promise(res => {
-    $('#mDirtyName').textContent = DOC.name || ((P.name || 'Sin título') + '.globos');
+    $('#mDirtyName').textContent = DOC.name || ((P.name || 'Sin título') + '.glbs');
     openModal('mDirty');
     const done = v => { $('#mDirty').classList.remove('show'); res(v); };
     $('#dirtySave').onclick = async () => { $('#mDirty').classList.remove('show'); res(await saveProject(false)); };
@@ -2895,9 +2895,9 @@ if (!desk && window.showOpenFilePicker && !inFrame()) {
   // Chrome / Edge: open with a real file handle so Ctrl+S writes back to the same file
   $('#bOpen').addEventListener('click', async e => {
     e.preventDefault(); if (!(await confirmDiscard())) return;
-    let h; try { [h] = await showOpenFilePicker({ types: [{ description: 'Proyecto de Globos', accept: { 'application/x-globos': ['.globos'], 'application/json': ['.json'] } }] }); } catch (err) { return; }
+    let h; try { [h] = await showOpenFilePicker({ types: [{ description: 'Proyecto de Globos', accept: { 'application/x-glbs': ['.glbs', '.globos'], 'application/json': ['.json'] } }] }); } catch (err) { return; }
     const f = await h.getFile(); await openProjectBytes(await f.arrayBuffer(), f.name, null);
-    if (f.name.endsWith('.globos')) { DOC.handle = h; DOC.file = f.name; }
+    if (/\.(glbs|globos)$/i.test(f.name)) { DOC.handle = h; DOC.file = f.name; }
   });
 }
 if (desk) {
@@ -3290,7 +3290,7 @@ function setSaving(busy, where) {
   if (window.globosDesktop) {
     const el = $('#saveState'); el.classList.toggle('busy', busy); el.classList.toggle('warn', !busy && DOC.dirty);
     el.lastChild.textContent = busy ? 'Guardando…' : DOC.dirty ? 'Cambios sin guardar' : DOC.file ? 'Guardado' : 'Sin guardar en archivo';
-    el.dataset.tip = DOC.file ? DOC.file : 'Ctrl+S para guardar en un archivo .globos';
+    el.dataset.tip = DOC.file ? DOC.file : 'Ctrl+S para guardar en un archivo .glbs';
     $('#stSaved').textContent = DOC.dirty ? '● Cambios sin guardar · Ctrl+S' : DOC.file ? '✓ Guardado en ' + DOC.name : 'Proyecto nuevo · Ctrl+S para guardar';
     return;
   }

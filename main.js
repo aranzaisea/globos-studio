@@ -8,7 +8,7 @@ const fss = require('fs');
 const isMac = process.platform === 'darwin';
 const SETTINGS = () => path.join(app.getPath('userData'), 'settings.json');
 let win = null;
-let pendingOpen = null;          // a file to open once the window is ready (double-click on a .globos)
+let pendingOpen = null;          // a file to open once the window is ready (double-click on a .glbs)
 let allowClose = false;
 
 // ---------------------------------------------------------------- settings (recent files, AI key)
@@ -80,15 +80,15 @@ function buildMenu(recent = []) {
 }
 
 // ---------------------------------------------------------------- files
-const FILTER = [{ name: 'Proyecto de Globos', extensions: ['globos'] }];
+const FILTER = [{ name: 'Proyecto de Globos', extensions: ['glbs', 'globos'] }];
 ipcMain.handle('file:open-dialog', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Abrir proyecto', filters: FILTER, properties: ['openFile'] });
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('file:save-dialog', async (_e, suggested) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Guardar proyecto', defaultPath: suggested || 'Sin título.globos', filters: FILTER });
+  const r = await dialog.showSaveDialog(win, { title: 'Guardar proyecto', defaultPath: suggested || 'Sin título.glbs', filters: FILTER });
   if (r.canceled || !r.filePath) return null;
-  return r.filePath.endsWith('.globos') ? r.filePath : r.filePath + '.globos';
+  return /\.glbs$/i.test(r.filePath) ? r.filePath : r.filePath.replace(/\.globos$/i, '') + '.glbs';
 });
 ipcMain.handle('file:read', async (_e, file) => {
   const buf = await fs.readFile(file); await addRecent(file);
@@ -142,7 +142,7 @@ ipcMain.handle('ai:ask', async (_e, prompt) => {
 });
 
 // ---------------------------------------------------------------- app lifecycle
-const fileArg = argv => argv.find(a => a.toLowerCase().endsWith('.globos') && fss.existsSync(a));
+const fileArg = argv => argv.find(a => /\.(glbs|globos)$/i.test(a) && fss.existsSync(a));
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (_e, argv) => { const f = fileArg(argv); if (win) { if (win.isMinimized()) win.restore(); win.focus(); if (f) send('file:open-path', f); } });

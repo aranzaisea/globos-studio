@@ -2,7 +2,7 @@
 
 <h1 align="center">Globos</h1>
 
-<p align="center">Lettering para cómics y webtoons: globos de diálogo, SFX y estilos sobre tus páginas.<br>Una app de escritorio con su propio formato de archivo, <code>.globos</code>.</p>
+<p align="center">Lettering para cómics y webtoons: globos de diálogo, SFX y estilos sobre tus páginas.<br>Una app de escritorio con su propio formato de archivo, <code>.glbs</code>.</p>
 
 ---
 
@@ -43,9 +43,9 @@ Globos todavía no está firmada con un certificado pago, así que el sistema av
 - **Guion → globos:** pegá un guion en el formato sugerido y arma los globos al instante, sin IA.
 - Exportación a PNG / JPG / WEBP en cortes para Webtoon, Tapas o el tamaño que quieras.
 
-## Archivos `.globos`
+## Archivos `.glbs`
 
-Guardás con **Ctrl/Cmd + S** y abrís con **Ctrl/Cmd + O**, como en cualquier programa. Un `.globos` guarda todo: tus páginas originales, los globos, los textos en todos los idiomas, los estilos y las fuentes que subiste. Es un ZIP común: [cómo está armado](docs/FORMATO.md).
+Guardás con **Ctrl/Cmd + S** y abrís con **Ctrl/Cmd + O**, como en cualquier programa. Un `.glbs` guarda todo: tus páginas originales, los globos, los textos en todos los idiomas, los estilos y las fuentes que subiste. Es un ZIP común: [cómo está armado](docs/FORMATO.md).
 
 ## IA (opcional)
 
@@ -53,7 +53,7 @@ Globos funciona completa sin IA. Si querés traducir, revisar diálogos o conver
 
 ## Fuentes
 
-Las fuentes de cómic populares (Anime Ace, Komika Axis…) tienen licencias que no permiten incluirlas en una app, así que **las subís vos** desde el botón **T**. Quedan dentro de tu archivo `.globos`. Las fuentes de la interfaz (Inter, Comic Neue, Bangers, Patrick Hand, Bricolage Grotesque, IBM Plex Mono) son de licencia libre (SIL OFL) y vienen incluidas.
+Las fuentes de cómic populares (Anime Ace, Komika Axis…) tienen licencias que no permiten incluirlas en una app, así que **las subís vos** desde el botón **T**. Quedan dentro de tu archivo `.glbs`. Las fuentes de la interfaz (Inter, Comic Neue, Bangers, Patrick Hand, Bricolage Grotesque, IBM Plex Mono) son de licencia libre (SIL OFL) y vienen incluidas.
 
 ## Para desarrolladores
 

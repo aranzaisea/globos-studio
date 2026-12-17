@@ -1,7 +1,7 @@
 {
   "name": "globos",
   "version": "0.1.0",
-  "description": "Lettering para cómics y webtoons: globos de diálogo, SFX y estilos sobre tus páginas. App de escritorio con archivos .globos propios.",
+  "description": "Lettering para cómics y webtoons: globos de diálogo, SFX y estilos sobre tus páginas. App de escritorio con archivos .glbs propios.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -46,10 +46,10 @@
     },
     "fileAssociations": [
       {
-        "ext": "globos",
+        "ext": "glbs",
         "name": "Proyecto de Globos",
         "description": "Proyecto de lettering de Globos",
-        "mimeType": "application/x-globos",
+        "mimeType": "application/x-glbs",
         "role": "Editor",
         "icon": "build/icon"
       }
