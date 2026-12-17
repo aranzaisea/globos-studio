@@ -2968,7 +2968,7 @@ async function fillImageSrcs(o) {
   return missing;
 }
 let saveTimer = null;
-function autosave() { setSaving(true); clearTimeout(saveTimer); saveTimer = setTimeout(async function run() {
+function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(async function run() {
   if (drag) { saveTimer = setTimeout(run, 800); return; }
   let local = false;
   try {
@@ -2985,7 +2985,7 @@ function autosave() { setSaving(true); clearTimeout(saveTimer); saveTimer = setT
 }, 1500); }
 async function restoreAutosave() { try { DB.db = await idb(); if (!DB.db) return false; const v = await idbGet('p', 'current'); if (!v) return false; const o = JSON.parse(v); (o.images || []).forEach(im => { if (im.src && im.src.startsWith('data:')) savedImgs.delete(im.id); }); await fillImageSrcs(o); await loadProject(o); return true; } catch (e) { return false; } }
 
-function changed(commit) { if (commit) { P.updatedAt = Date.now(); autosave(); markDirty(); if (window.globosDesktop) setSaving(false, 'file'); } syncPanelLite(); render(); }
+function changed(commit) { if (commit) { P.updatedAt = Date.now(); autosave(); markDirty(); setSaving(false, 'file'); } syncPanelLite(); render(); }
 
 // ---------------------------------------------------------------- cloud: your account (works in any browser)
 // project → chunks in db (data/users/<you>/…); images and fonts → assets (uploaded once); styles → a library shared by all projects
@@ -3313,6 +3313,13 @@ function syncShell() {
   $('#ctxHint').textContent = mode === 'link' ? 'Hacé clic en el globo a conectar' : editId ? 'Escribiendo · Esc para terminar' : b ? 'Doble clic para editar el texto · Alt + arrastrar para duplicar' : selLink !== null ? 'Arrastrá los rombos o el punto blanco' : 'Elegí una herramienta o arrastrá un tipo de globo';
 }
 function setSaving(busy, where) {
+  if (true) { // the .glbs file is what counts everywhere; the browser copy is only a backup
+    const el = $('#saveState'); el.classList.toggle('busy', busy); el.classList.toggle('warn', !busy && DOC.dirty);
+    el.lastChild.textContent = busy ? 'Guardando…' : DOC.dirty ? 'Cambios sin guardar' : (DOC.file || DOC.name) ? 'Guardado' : 'Sin guardar en archivo';
+    el.dataset.tip = DOC.dirty || !(DOC.file || DOC.name) ? 'Ctrl+S para guardar en un archivo .glbs. Mientras tanto queda una copia de respaldo en este navegador.' : 'Guardado en ' + (DOC.file || DOC.name);
+    $('#stSaved') && ($('#stSaved').textContent = DOC.dirty ? '● Cambios sin guardar · Ctrl+S' : (DOC.file || DOC.name) ? '✓ Guardado en ' + (DOC.name || DOC.file) : 'Proyecto nuevo · Ctrl+S para guardar');
+    return;
+  }
   if (window.globosDesktop) {
     const el = $('#saveState'); el.classList.toggle('busy', busy); el.classList.toggle('warn', !busy && DOC.dirty);
     el.lastChild.textContent = busy ? 'Guardando…' : DOC.dirty ? 'Cambios sin guardar' : DOC.file ? 'Guardado' : 'Sin guardar en archivo';
