@@ -49,7 +49,13 @@ Guardás con **Ctrl/Cmd + S** y abrís con **Ctrl/Cmd + O**, como en cualquier p
 
 ## IA (opcional)
 
-Globos funciona completa sin IA. Si querés traducir, revisar diálogos o convertir guiones escritos libremente, en **Ayuda → Configurar IA** podés pegar tu propia clave de la API de Anthropic. Se guarda cifrada en tu computadora y el uso lo cobra Anthropic a tu cuenta.
+Globos funciona completa sin IA. Si querés traducir automáticamente, revisar diálogos o convertir guiones escritos libremente, tocá **Conectar IA** y elegí **Claude**, **Gemini** o **ChatGPT**:
+
+1. Creá una clave de API en la cuenta de desarrollador de esa empresa ([Anthropic](https://console.anthropic.com/settings/keys), [Google AI Studio](https://aistudio.google.com/apikey) u [OpenAI](https://platform.openai.com/api-keys)).
+2. Pegala en Globos y tocá **Conectar**. Globos hace una prueba corta para confirmar que funciona.
+
+- **No es tu suscripción:** ChatGPT Plus, Gemini Advanced o Claude Pro no sirven acá. La API se paga aparte, por uso (Gemini suele tener un nivel gratuito con límites).
+- **Privacidad:** el texto de los globos va directo de tu computadora a la empresa que elegiste; Globos no tiene servidor. En la app de escritorio la clave se guarda cifrada por el sistema; en el navegador, solo si marcás "Recordar".
 
 ## Fuentes
 

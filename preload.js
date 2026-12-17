@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('globosDesktop', {
   setEdited: (dirty, file) => ipcRenderer.send('win:edited', dirty, file),
   confirmClose: () => ipcRenderer.send('app:confirm-close'),
   aiStatus: () => ipcRenderer.invoke('ai:status'),
-  aiSetKey: (key, model) => ipcRenderer.invoke('ai:set-key', key, model),
+  aiSetKey: (key, model, provider) => ipcRenderer.invoke('ai:set-key', key, model, provider),
   aiAsk: prompt => ipcRenderer.invoke('ai:ask', prompt),
   on: (channel, fn) => {
     const ok = ['menu', 'file:open-path', 'app:request-close'];

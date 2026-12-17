@@ -71,7 +71,7 @@ function buildMenu(recent = []) {
       { role: 'toggleDevTools', label: 'Herramientas de desarrollo' },
     ] },
     { label: 'Ayuda', submenu: [
-      { label: 'Configurar IA (opcional)…', click: () => send('menu', 'aiSettings') },
+      { label: 'Conectar IA (Claude, Gemini o ChatGPT)…', click: () => send('menu', 'aiSettings') },
       { label: 'Código fuente en GitHub', click: () => shell.openExternal('https://github.com/aranzaisea/globos-studio') },
       { label: 'Formato de archivo .glbs', click: () => shell.openExternal('https://github.com/aranzaisea/globos-studio/blob/main/docs/FORMATO.md') },
     ] },
@@ -112,12 +112,15 @@ ipcMain.on('win:title', (_e, t) => { if (win) win.setTitle(t); });
 ipcMain.on('win:edited', (_e, dirty, file) => { if (win && isMac) { win.setDocumentEdited(!!dirty); if (file) win.setRepresentedFilename(file); } });
 ipcMain.on('app:confirm-close', () => { allowClose = true; if (win) win.close(); });
 
-// ---------------------------------------------------------------- optional AI (your own Anthropic key, kept encrypted on this computer)
-ipcMain.handle('ai:status', async () => { const s = await readSettings(); return { hasKey: !!s.aiKey, model: s.aiModel || 'claude-sonnet-5-5' }; });
-ipcMain.handle('ai:set-key', async (_e, key, model) => {
+// ---------------------------------------------------------------- optional AI: your own key for Claude, Gemini or ChatGPT
+// The key is encrypted by the operating system (safeStorage) and only ever sent to the provider you chose.
+const AI_DEFAULT = { anthropic: 'claude-sonnet-5-5', gemini: 'gemini-flash-latest', openai: 'gpt-5.6-sol' };
+ipcMain.handle('ai:status', async () => { const s = await readSettings(); const p = s.aiProvider || 'anthropic'; return { hasKey: !!s.aiKey, provider: p, model: s.aiModel || AI_DEFAULT[p] }; });
+ipcMain.handle('ai:set-key', async (_e, key, model, provider) => {
   const s = await readSettings();
   if (!key) delete s.aiKey;
   else s.aiKey = safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(key).toString('base64') : 'raw:' + key;
+  if (provider) s.aiProvider = provider;
   if (model) s.aiModel = model;
   await writeSettings(s); return true;
 });
@@ -128,16 +131,28 @@ async function aiKey() {
 }
 ipcMain.handle('ai:ask', async (_e, prompt) => {
   const key = await aiKey(); if (!key) return { error: 'no_key' };
-  const s = await readSettings();
+  const s = await readSettings(); const provider = s.aiProvider || 'anthropic', model = s.aiModel || AI_DEFAULT[provider];
+  let url, headers, body;
+  if (provider === 'anthropic') {
+    url = 'https://api.anthropic.com/v1/messages';
+    headers = { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' };
+    body = { model, max_tokens: 8000, messages: [{ role: 'user', content: prompt }] };
+  } else if (provider === 'gemini') {
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    headers = { 'content-type': 'application/json', 'x-goog-api-key': key };
+    body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } };
+  } else {
+    url = 'https://api.openai.com/v1/chat/completions';
+    headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
+    body = { model, messages: [{ role: 'user', content: prompt }] };
+  }
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: s.aiModel || 'claude-sonnet-5-5', max_tokens: 8000, messages: [{ role: 'user', content: prompt }] }),
-    });
-    const j = await r.json();
-    if (!r.ok) return { error: (j && j.error && j.error.type) || ('http_' + r.status), message: j && j.error && j.error.message };
-    return { text: (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('') };
+    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const er = j.error || {}; return { error: r.status === 401 || r.status === 403 ? 'bad_key' : r.status === 429 ? 'rate_limited' : r.status === 404 ? 'bad_model' : 'http_' + r.status, message: er.message || '' }; }
+    if (provider === 'anthropic') return { text: (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('') };
+    if (provider === 'gemini') return { text: (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.map(p => p.text || '').join('') };
+    return { text: (((j.choices || [])[0] || {}).message || {}).content || '' };
   } catch (e) { return { error: 'network', message: String(e) }; }
 });
 

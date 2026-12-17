@@ -344,6 +344,13 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
 #tbar [data-tip]:hover::after,#selBar [data-tip]:hover::after,#zoomPill [data-tip]:hover::after{top:auto;bottom:calc(100% + 7px)}
 #zoomPill [data-tip]:hover::after{left:auto;right:0;transform:none}
 .about-list{margin:4px 0 0;padding-left:18px;display:grid;gap:8px;line-height:1.5}.about-list b{color:var(--text,#fff)}
+.ai-prov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.ai-p{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#2a2c33);background:transparent;color:inherit;cursor:pointer;text-align:left}
+.ai-p span{font-size:11px;opacity:.6}.ai-p.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#aiKey,#aiModel{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line,#2a2c33);background:var(--bg2,#0f1014);color:inherit;font:inherit}#aiKey:focus,#aiModel:focus{outline:none;border-color:var(--accent)}
+.ai-steps{margin:10px 0 8px;padding-left:18px;display:grid;gap:4px}.ai-remember{display:flex;align-items:center;gap:8px;margin:8px 0 0;cursor:pointer}
+.ai-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}.ai-note p{margin:0 0 6px}.ai-note p:last-child{margin:0}
+#bAI{gap:8px}.ai-dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35}#bAI.on .ai-dot{background:#3ddc84;opacity:1}
 </style>
 </head>
 <body>
@@ -358,7 +365,7 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
     <label class="ibtn" id="bOpen" data-icon="folder" data-tip="Abrir proyecto (.glbs) · Ctrl+O"><input id="fProj" type="file" accept=".glbs,.globos,.json" hidden></label>
     <button class="ibtn" id="bSave" data-icon="save" data-tip="Guardar proyecto (.glbs) · Ctrl+S"></button>
     <div class="vsep" style="margin:0 4px"></div>
-    <button class="btn ai" id="bScript" data-icon="sparkles" data-tip="Pegá el guion y la IA arma los globos">Guion IA</button>
+    <button class="btn" id="bAI" data-tip="Conectar Claude, Gemini o ChatGPT (opcional)"><span class="ai-dot"></span><span id="bAILabel">Conectar IA</span></button><button class="btn ai" id="bScript" data-icon="sparkles" data-tip="Pegá el guion y la IA arma los globos">Guion IA</button>
     <button class="btn primary" id="bExport" data-icon="download" data-tip="Exportar imágenes o globos">Exportar</button>
   </header>
 
@@ -733,7 +740,7 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
   <ul class="hint about-list">
     <li><b>Tu trabajo es tuyo.</b> Tus páginas y tus textos se quedan en tu computadora. Globos no tiene cuentas de usuario y no sube tus archivos a ningún servidor.</li>
     <li><b>Sin seguimiento.</b> Globos no usa analíticas ni publicidad.</li>
-    <li><b>La IA es opcional.</b> Solo funciona si cargás tu propia clave de Anthropic, y en ese caso se envía únicamente el texto que le pedís procesar.</li>
+    <li><b>La IA es opcional.</b> Podés conectar tu propia clave de Claude, Gemini o ChatGPT con el botón «Conectar IA». Si lo hacés, el texto que le pedís procesar va directo de tu computadora a esa empresa, nunca a Globos.</li>
     <li><b>Código abierto.</b> Cualquiera puede revisar cómo está hecha en <a href="https://github.com/aranzaisea/globos-studio" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>.</li>
     <li><b>Está en desarrollo.</b> Puede tener errores: guardá seguido con Ctrl+S y conservá copias de tus archivos originales.</li>
   </ul>
@@ -746,14 +753,27 @@ aside.right [data-tip]:hover::after,.pbar [data-tip]:last-child:hover::after{lef
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="dirtyCancel">Cancelar</button><button class="btn" id="dirtyDiscard" style="color:var(--err)">No guardar</button><button class="btn primary" id="dirtySave">Guardar</button></div>
 </div></div>
 
-<div class="modal" id="mAI"><div class="box" style="width:520px">
-  <h2>IA (opcional)</h2>
-  <p class="hint" style="margin-top:0">Globos funciona completo sin IA. Si querés usar <b>Guion IA</b> con guiones escritos libremente, <b>traducir</b> y <b>revisar diálogos</b>, pegá tu propia clave de la API de Anthropic. Se guarda cifrada en esta computadora y solo se usa para hablar directo con api.anthropic.com. El uso lo cobra Anthropic a tu cuenta.</p>
-  <div class="row"><label>Clave de API</label><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"></div>
-  <div class="row"><label>Modelo</label><select id="aiModel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recomendado)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (más barato)</option><option value="claude-opus-5-5">Claude Opus 5.5</option></select></div>
+<div class="modal" id="mAI"><div class="box" style="width:560px">
+  <h2>Conectar una IA (opcional)</h2>
+  <p class="hint" style="margin-top:0">Globos funciona completo sin IA. Si conectás una, se suman <b>Guion IA</b> para guiones escritos libremente, la <b>traducción</b> automática entre idiomas y la <b>revisión de diálogos</b>.</p>
+  <div class="ai-prov" id="aiProv">
+    <button class="ai-p" data-p="anthropic"><b>Claude</b><span>Anthropic</span></button>
+    <button class="ai-p" data-p="gemini"><b>Gemini</b><span>Google</span></button>
+    <button class="ai-p" data-p="openai"><b>ChatGPT</b><span>OpenAI</span></button>
+  </div>
+  <ol class="hint ai-steps">
+    <li>Creá una clave de API en <a id="aiKeyLink" href="#" target="_blank" rel="noopener" style="color:var(--accent)"></a>.</li>
+    <li>Pegala acá abajo y tocá <b>Conectar</b>. Globos hace una prueba corta para confirmar que funciona.</li>
+  </ol>
+  <div class="row"><label>Clave de API</label><input type="password" id="aiKey" autocomplete="off" spellcheck="false"></div>
+  <div class="row"><label>Modelo</label><input id="aiModel" spellcheck="false" list="aiModels"><datalist id="aiModels"></datalist></div>
+  <label class="hint ai-remember" id="aiRememberRow"><input type="checkbox" id="aiRemember" checked> Recordar la clave en este navegador</label>
+  <div class="ai-note hint">
+    <p><b>No es tu suscripción.</b> ChatGPT Plus, Gemini Advanced o Claude Pro no sirven acá: la API es un servicio aparte que se paga por uso en la cuenta de desarrollador de cada empresa (Gemini suele tener un nivel gratuito con límites). Para letterear un capítulo el costo suele ser de centavos.</p>
+    <p><b>Tu clave y tus textos.</b> <span id="aiWhere"></span> Cuando usás una función de IA, el texto de los globos va directo de tu computadora a la empresa que elegiste. Globos no tiene servidor propio: nadie más lo ve. Las imágenes no se envían.</p>
+  </div>
   <p class="hint" id="aiState" style="margin:10px 0 0"></p>
-  <p class="hint" style="margin:6px 0 0">¿No tenés clave? Creala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.anthropic.com</a>.</p>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="aiForget" style="color:var(--err)">Borrar clave</button><button class="btn" data-close>Cerrar</button><button class="btn primary" id="aiSave">Guardar clave</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="aiForget" style="color:var(--err)">Desconectar</button><button class="btn" data-close>Cerrar</button><button class="btn primary" id="aiSave">Conectar</button></div>
 </div></div>
 
 <div class="modal" id="mScript"><div class="box" style="width:640px">
@@ -830,6 +850,7 @@ ES: Hace tres días</pre>
 "use strict";
 // ---------------------------------------------------------------- state
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const mctx = document.createElement('canvas').getContext('2d');
 let uid = Date.now() % 100000;
@@ -2430,11 +2451,6 @@ $('#chatTime').addEventListener('focus', () => pushUndo());
 $('#chatTime').addEventListener('keydown', e => e.stopPropagation());
 $('#chatTime').addEventListener('input', e => { allSel().forEach(m => { if (m.chat) m.chat.time = e.target.value; }); changed(false); });
 document.querySelectorAll('#chatSide button').forEach(x => x.onclick = () => { pushUndo(); allSel().forEach(m => { if (!m.chat) return; m.chat.side = x.dataset.v; const sent = x.dataset.v === 'sent'; m.style.fill = m.style.stroke = sent ? '#0B84FF' : '#E9E9EB'; m.style.color = sent ? '#FFFFFF' : '#111111'; }); changed(true); syncPanel(true); });
-if ($('#aiSave')) {
-  $('#aiSave').onclick = async () => { const k = $('#aiKey').value.trim(); if (!k) { toast('Pegá la clave primero.'); return; } await window.globosDesktop.aiSetKey(k, $('#aiModel').value); $('#aiKey').value = ''; await refreshDesktopAI(); toast('Clave guardada. Las funciones de IA ya están activas.'); };
-  $('#aiForget').onclick = async () => { await window.globosDesktop.aiSetKey('', null); await refreshDesktopAI(); toast('Clave borrada.'); };
-  $('#aiKey').addEventListener('keydown', e => e.stopPropagation());
-}
 $('#tailAdd').onclick = () => { const b = byId(sel); if (!b) return; pushUndo(); b.xtails = b.xtails || []; const t = JSON.parse(JSON.stringify(b.tail)); if (t.kind === 'none' || t.kind === 'pen') { t.kind = 'straight'; delete t.pts; t.len = t.len || 30; t.w = t.w || 22; }
   const off = (b.xtails.length % 2 ? -1 : 1) * 0.7; t.a = (b.tail.a ?? Math.PI / 2) + off; if (b.tail.oa !== undefined) t.oa = b.tail.oa + off;
   b.xtails.push(b.tail); b.tail = t; changed(true); syncPanel(true); };
@@ -2759,7 +2775,7 @@ async function translateMissing(lang) {
   if (!todo.length || translating) return;
   if (!sampleFn) {
     pushUndo(); todo.forEach(b => { b.text[lang] = b.text[sourceLang(b, lang, prevLang)]; (b.mt = b.mt || {})[lang] = 'copy'; }); changed(true);
-    toast(`La IA no está disponible acá: copié el texto de otro idioma en ${todo.length} globo(s) para que no queden vacíos.`); return;
+    toast(`Copié el texto de otro idioma en ${todo.length} globo(s) para que no queden vacíos. Para traducir de verdad, conectá una IA con el botón «Conectar IA» de arriba.`, 7000); return;
   }
   translating = true; toast(`Traduciendo ${todo.length} globo(s) a ${LANG[lang].es}…`);
   const items = todo.map((b, i) => { const src = sourceLang(b, lang, prevLang); return { i, from: LANG[src].en, speaker: b.speaker || '', type: b.type, text: b.text[src] }; });
@@ -3090,20 +3106,113 @@ function syncPanelLite() { if ((sel || selLink !== null) && document.activeEleme
 
 // ---------------------------------------------------------------- AI: script -> balloons
 let sampleFn = null;
-(async () => { try { if (window.claude && typeof window.claude.use === 'function') sampleFn = await window.claude.use('sample'); } catch (e) { sampleFn = null; } })();
-// desktop: the same .json() call, answered with the key you set in Ayuda → Configurar IA
-function desktopSample() {
+// ---------------------------------------------------------------- your own AI: Claude, Gemini or ChatGPT
+// Calls go straight from this computer to the provider you pick. In the desktop app the key is kept encrypted
+// by the system; in the browser it stays in this browser only if you tick "Recordar".
+const AI_PROVIDERS = {
+  anthropic: { name: 'Claude', model: 'claude-sonnet-5-5', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'], keyUrl: 'https://console.anthropic.com/settings/keys', keyHost: 'console.anthropic.com', ph: 'sk-ant-…' },
+  gemini: { name: 'Gemini', model: 'gemini-flash-latest', models: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-flash-lite-latest'], keyUrl: 'https://aistudio.google.com/apikey', keyHost: 'aistudio.google.com', ph: 'AIza…' },
+  openai: { name: 'ChatGPT', model: 'gpt-5.6-sol', models: ['gpt-5.6-sol', 'gpt-5.6-luna', 'chat-latest'], keyUrl: 'https://platform.openai.com/api-keys', keyHost: 'platform.openai.com', ph: 'sk-…' },
+};
+const AI = { provider: null, model: null, key: null, viaClaude: false }; // browser-side state (the desktop app keeps the key in its main process)
+async function aiAskText(prompt) {
+  if (window.globosDesktop) { const r = await window.globosDesktop.aiAsk(prompt); if (r.error) throw r; return r.text; }
+  const { provider, model, key } = AI; if (!key) throw { error: 'no_key' };
+  let url, init;
+  if (provider === 'anthropic') {
+    url = 'https://api.anthropic.com/v1/messages';
+    init = { headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: { model, max_tokens: 8000, messages: [{ role: 'user', content: prompt }] } };
+  } else if (provider === 'gemini') {
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    init = { headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } } };
+  } else {
+    url = 'https://api.openai.com/v1/chat/completions';
+    init = { headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: { model, messages: [{ role: 'user', content: prompt }] } };
+  }
+  let r, j;
+  try { r = await fetch(url, { method: 'POST', headers: init.headers, body: JSON.stringify(init.body) }); j = await r.json().catch(() => ({})); }
+  catch (e) { throw { error: 'network', message: String(e && e.message || e) }; }
+  if (!r.ok) { const er = j.error || {}; throw { error: r.status === 401 || r.status === 403 ? 'bad_key' : r.status === 429 ? 'rate_limited' : r.status === 404 ? 'bad_model' : ('http_' + r.status), message: er.message || (typeof er === 'string' ? er : '') }; }
+  if (provider === 'anthropic') return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  if (provider === 'gemini') return ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+  return j.choices?.[0]?.message?.content || '';
+}
+function aiErrorText(e) {
+  const c = e && (e.error || e.code);
+  return c === 'bad_key' ? 'La clave no es válida o no tiene permiso. Revisá que la copiaste completa.'
+    : c === 'bad_model' ? 'Ese modelo no existe para tu cuenta. Probá con otro de la lista.'
+      : c === 'rate_limited' ? 'La empresa limitó los pedidos (límite de uso o sin saldo). Probá en un rato o revisá tu cuenta.'
+        : c === 'network' ? 'No pude conectarme. Revisá tu internet.'
+          : 'La IA respondió con un error' + (e && e.message ? ': ' + e.message : '.');
+}
+function keySample() {
   return { json: async (prompt, opts) => {
     if (opts && opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
-    const r = await window.globosDesktop.aiAsk(prompt + '\n\nReply with valid JSON only, no code fences.');
-    if (r.error) throw { code: r.error === 'no_key' ? 'not_granted' : r.error === 'rate_limit_error' ? 'rate_limited' : r.error, message: r.message };
-    const t = String(r.text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+    let t;
+    try { t = await aiAskText(prompt + '\n\nReply with valid JSON only, no code fences, no comments.'); }
+    catch (e) { const c = e.error || e.code; throw { code: c === 'no_key' ? 'not_granted' : c === 'rate_limited' ? 'rate_limited' : c, message: aiErrorText(e) }; }
+    t = String(t || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
     try { return JSON.parse(t); } catch (e) { const m = t.match(/[\[{][\s\S]*[\]}]/); if (m) return JSON.parse(m[0]); throw { code: 'invalid_json' }; }
   } };
 }
-async function refreshDesktopAI() { if (!window.globosDesktop) return; const st = await window.globosDesktop.aiStatus(); sampleFn = st.hasKey ? desktopSample() : null; $('#aiState') && ($('#aiState').textContent = st.hasKey ? '✓ Clave guardada en esta computadora' : 'Sin clave: las funciones de IA quedan apagadas'); }
-function openAiSettings() { refreshDesktopAI(); openModal('mAI'); }
-if (window.globosDesktop) refreshDesktopAI();
+let claudeSample = null; // inside Claude, the built-in AI works without a key
+async function refreshAI() {
+  let connected = false, label = '';
+  if (window.globosDesktop) {
+    const st = await window.globosDesktop.aiStatus(); connected = !!st.hasKey;
+    AI.provider = st.provider || 'anthropic'; AI.model = st.model || AI_PROVIDERS[AI.provider].model;
+  } else {
+    if (!AI.key) { try { const o = JSON.parse(localStorage.getItem('globos-ai') || 'null'); if (o && o.key) Object.assign(AI, o); } catch (e) { } }
+    connected = !!AI.key; AI.provider = AI.provider || 'anthropic'; AI.model = AI.model || AI_PROVIDERS[AI.provider].model;
+  }
+  if (connected) { sampleFn = keySample(); label = `${AI_PROVIDERS[AI.provider].name} conectado · ${AI.model}`; }
+  else if (claudeSample) { sampleFn = claudeSample; label = 'Dentro de Claude, la IA ya funciona con tu cuenta. También podés conectar tu propia clave.'; }
+  else { sampleFn = null; label = 'Sin IA conectada: Globos funciona igual, sin las funciones de IA.'; }
+  $('#aiState') && ($('#aiState').textContent = (connected ? '✓ ' : '') + label);
+  if ($('#bAI')) { $('#bAI').classList.toggle('on', connected || !!claudeSample); $('#bAILabel').textContent = connected ? AI_PROVIDERS[AI.provider].name : claudeSample ? 'IA de Claude' : 'Conectar IA'; $('#bAI').dataset.tip = connected ? `IA conectada: ${AI_PROVIDERS[AI.provider].name} (${AI.model}). Clic para cambiar o desconectar.` : 'Conectar Claude, Gemini o ChatGPT (opcional)'; }
+  return connected;
+}
+function pickProvider(p) {
+  const d = AI_PROVIDERS[p]; $('#aiProv').dataset.p = p;
+  $$('#aiProv .ai-p').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $('#aiKeyLink').href = d.keyUrl; $('#aiKeyLink').textContent = d.keyHost; $('#aiKey').placeholder = d.ph;
+  $('#aiModels').innerHTML = d.models.map(m => `<option value="${m}">`).join('');
+  $('#aiModel').value = AI.provider === p && AI.model ? AI.model : d.model;
+}
+function openAiSettings() {
+  pickProvider(AI.provider || 'anthropic'); $('#aiKey').value = '';
+  $('#aiRememberRow').style.display = window.globosDesktop ? 'none' : '';
+  $('#aiWhere').textContent = window.globosDesktop ? 'La clave se guarda cifrada en esta computadora.' : 'La clave queda solo en este navegador (si marcás "Recordar"; si no, se borra al cerrar la pestaña).';
+  refreshAI(); openModal('mAI'); setTimeout(() => $('#aiKey').focus(), 50);
+}
+$$('#aiProv .ai-p').forEach(b => b.onclick = () => pickProvider(b.dataset.p));
+$('#bAI').onclick = () => openAiSettings();
+$('#aiKey').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('#aiSave').click(); });
+$('#aiModel').addEventListener('keydown', e => e.stopPropagation());
+$('#aiSave').onclick = async () => {
+  const key = $('#aiKey').value.trim(), provider = $('#aiProv').dataset.p, model = $('#aiModel').value.trim() || AI_PROVIDERS[provider].model;
+  if (!key) { toast('Pegá la clave primero.'); $('#aiKey').focus(); return; }
+  const btn = $('#aiSave'); btn.disabled = true; $('#aiState').textContent = 'Probando la conexión…';
+  const prev = { ...AI };
+  try {
+    if (window.globosDesktop) await window.globosDesktop.aiSetKey(key, model, provider);
+    else Object.assign(AI, { provider, model, key });
+    const t = await aiAskText('Reply with exactly this JSON and nothing else: {"ok":true}');
+    if (!/ok/.test(t)) throw { error: 'odd' };
+    if (!window.globosDesktop) { try { if ($('#aiRemember').checked) localStorage.setItem('globos-ai', JSON.stringify({ provider, model, key })); else localStorage.removeItem('globos-ai'); } catch (e) { } }
+    $('#aiKey').value = ''; await refreshAI(); toast(`${AI_PROVIDERS[provider].name} conectado. Ya podés usar Guion IA, traducir y revisar.`);
+    setTimeout(() => $('#mAI').classList.remove('show'), 900);
+  } catch (e) {
+    if (window.globosDesktop) await window.globosDesktop.aiSetKey('', null, null); else Object.assign(AI, prev);
+    await refreshAI(); $('#aiState').textContent = '✗ ' + aiErrorText(e);
+  } finally { btn.disabled = false; }
+};
+$('#aiForget').onclick = async () => {
+  if (window.globosDesktop) await window.globosDesktop.aiSetKey('', null, null);
+  AI.key = null; try { localStorage.removeItem('globos-ai'); } catch (e) { }
+  await refreshAI(); toast('IA desconectada. La clave se borró de este dispositivo.');
+};
+(async () => { try { if (window.claude && typeof window.claude.use === 'function') claudeSample = await window.claude.use('sample'); } catch (e) { } refreshAI(); })();
 let scriptItems = [], scriptCtl = null;
 const TYPE_ES = { dialogue: 'diálogo', thought: 'pensamiento', shout: 'grito', narration: 'narración', whisper: 'susurro', chat: 'mensaje' };
 const FMT_TEMPLATE = `TÍTULO DEL EPISODIO
@@ -3209,7 +3318,7 @@ $('#scriptGo').onclick = async () => {
   // a script in the suggested format is read right here, no AI needed (also works offline)
   const local = parseScriptLocal(script);
   if (local.length) { scriptItems = local; renderScriptItems(); out.insertAdjacentHTML('afterbegin', '<p class="hint" style="margin:0 0 6px;color:var(--ok)">✓ Formato reconocido: leído al instante, sin IA.</p>'); return; }
-  if (!sampleFn) { out.innerHTML = '<p class="hint">No reconocí el formato y la IA no está disponible en esta vista. Usá el <b>Formato sugerido</b> (arriba) o abrí la herramienta desde el chat de Claude.</p>'; return; }
+  if (!sampleFn) { out.innerHTML = '<p class="hint">No reconocí el formato. Usá el <b>Formato sugerido</b> (arriba), o <a href="#" class="ai-connect" style="color:var(--accent)">conectá una IA</a> (Claude, Gemini o ChatGPT) para leer guiones escritos de cualquier forma.</p>'; out.querySelector('.ai-connect').onclick = e => { e.preventDefault(); openAiSettings(); }; return; }
   const prompt = SCRIPT_PROMPT + '\n' + script.slice(0, 120000) + '\n=====';
   out.innerHTML = '<p class="hint">Leyendo el guion… (puede tardar hasta un minuto)</p>';
   $('#scriptGo').disabled = true; $('#scriptStop').style.display = ''; $('#scriptAdd').style.display = 'none';
@@ -3282,7 +3391,7 @@ $('#fontNameGo').onclick = () => {
 $('#aiReview').onclick = async () => {
   const b = byId(sel); if (!b) return; const out = $('#aiOut'), t = (b.text[P.lang] || '').trim();
   if (!t) { out.innerHTML = '<div class="aibox">Escribí algo primero.</div>'; return; }
-  if (!sampleFn) { out.innerHTML = '<div class="aibox">La IA no está disponible en esta vista.</div>'; return; }
+  if (!sampleFn) { out.innerHTML = '<div class="aibox">Para revisar los diálogos, <a href="#" class="ai-connect" style="color:var(--accent)">conectá una IA</a> (Claude, Gemini o ChatGPT).</div>'; out.querySelector('.ai-connect').onclick = e => { e.preventDefault(); openAiSettings(); }; return; }
   const oc = sourceLang(b, P.lang, prevLang), other = oc ? b.text[oc] : '';
   out.innerHTML = '<div class="aibox"><span class="why">Revisando…</span></div>';
   const prompt = [`You are an editor for a webtoon. Review this ${b.type} line in ${(LANG[P.lang] || LANG.en).en}${b.speaker ? ' said by ' + b.speaker : ''}.`,
